@@ -1,18 +1,13 @@
-import {
-    IsMongoId,
-    IsInt,
-    Min
-} from 'class-validator';
+import { IsMongoId, IsInt, Min } from 'class-validator';
 
 export class CreateReservationDto {
-    @IsMongoId()
-    eventId!: string;
+  @IsMongoId()
+  eventId!: string;
 
-    @IsMongoId()
-    ticketCategoryId!: string;
+  @IsMongoId()
+  ticketCategoryId!: string;
 
-    @IsInt()
-    @Min(1)
-    quantity!: number;
-
+  @IsInt()
+  @Min(1)
+  quantity!: number;
 }

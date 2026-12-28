@@ -2,11 +2,12 @@ import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ReservationsController } from './reservations.controller.js';
 import { ReservationsService } from './reservations.service.js';
-// import {  } from './reservations/reservations.module.js';
 import {
   Reservation,
   ReservationSchema,
 } from './schemas/reservation.schema.js';
+import { Event, EventSchema } from '../events/schemas/event.schema.js';
+
 @Module({
   imports: [
     MongooseModule.forFeature([
@@ -14,9 +15,12 @@ import {
         name: Reservation.name,
         schema: ReservationSchema,
       },
+      {
+        name: Event.name,
+        schema: EventSchema,
+      },
     ]),
   ],
-
   controllers: [ReservationsController],
   providers: [ReservationsService],
 })

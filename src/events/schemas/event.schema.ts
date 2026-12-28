@@ -1,6 +1,4 @@
-import { Type } from '@nestjs/common';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { timeStamp } from 'console';
 import { Types, HydratedDocument } from 'mongoose';
 
 @Schema()
@@ -41,3 +39,5 @@ export class Event {
 }
 
 export const EventSchema = SchemaFactory.createForClass(Event);
+
+

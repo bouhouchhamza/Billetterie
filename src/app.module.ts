@@ -5,7 +5,8 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { EventsModule } from './events/events.module.js';
 import { ReservationsModule } from './reservations/reservations.module.js';
-
+import { APP_INTERCEPTOR } from '@nestjs/core';
+import { LoggingInterceptor } from './common/interceptors/logging.interceptor.js';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -19,9 +20,15 @@ import { ReservationsModule } from './reservations/reservations.module.js';
       }),
     }),
     EventsModule,
-    ReservationsModule,  
+    ReservationsModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: LoggingInterceptor,
+    },
+  ],
 })
 export class AppModule {}

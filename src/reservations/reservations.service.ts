@@ -30,7 +30,7 @@ export class ReservationsService {
       throw new NotFoundException('Event not found');
     }
     const category = event.ticketCategories.find(
-        (item)=>item._id.toString() === ticketCategoryId,
+      (item) => item._id.toString() === ticketCategoryId,
     );
     if (!category) {
       throw new NotFoundException('Ticket category not found');
@@ -71,18 +71,79 @@ export class ReservationsService {
     try {
       return await reservation.save();
     } catch (error) {
-        await this.eventModel.updateOne(
-            {
-                _id: eventId,
-                'ticketCategories._id' : new Types.ObjectId(ticketCategoryId),
+      await this.eventModel
+        .updateOne(
+          {
+            _id: eventId,
+            'ticketCategories._id': new Types.ObjectId(ticketCategoryId),
+          },
+          {
+            $inc: {
+              'ticketCategories.$.stock': quantity,
             },
-            {
-                $inc: {
-                    'ticketCategories.$.stock': quantity,
-                },
-            },
-        ).exec();
-        throw error
+          },
+        )
+        .exec();
+      throw error;
     }
+  }
+  async cancel(id: string) {
+    const reservation = await this.reservationModel
+      .findOneAndUpdate(
+        {
+          _id: id,
+          status: ReservationStatus.CONFIRMED,
+        },
+        {
+          $set: {
+            status: ReservationStatus.CANCELLED,
+          },
+        },
+        {
+          new: true,
+        },
+      )
+      .exec();
+
+    if (!reservation) {
+      const existingReservation = await this.reservationModel
+        .findById(id)
+        .exec();
+
+      if (!existingReservation) {
+        throw new NotFoundException('Reservation not found');
+      }
+      throw new BadRequestException('Reservation already cancelled');
+    }
+    const stockRestored = await this.eventModel
+      .updateOne(
+        {
+          _id: reservation.event,
+          'ticketCategories._id': reservation.ticketCategoryId,
+        },
+        {
+          $inc: {
+            'ticketCategories.$.stock': reservation.quantity,
+          },
+        },
+      )
+      .exec();
+    if (stockRestored.matchedCount === 0) {
+      await this.reservationModel
+        .updateOne(
+          {
+            _id: reservation._id,
+            status: ReservationStatus.CANCELLED,
+          },
+          {
+            $set: {
+              status: ReservationStatus.CONFIRMED,
+            },
+          },
+        )
+        .exec();
+      throw new NotFoundException('Event or ticket category not found');
+    }
+    return reservation;
   }
 }
